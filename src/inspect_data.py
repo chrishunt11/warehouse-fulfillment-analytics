@@ -40,3 +40,46 @@ print(unknown_zones.sum())
 
 print("\nExamples of orders with unknown zones")
 print(orders.loc[unknown_zones, ["OrderID", "ZoneID"]].head())
+
+# Try converting received data times into dates and times
+received_times = pd.to_datetime(
+    orders["ReceivedTime"],
+    errors="coerce",
+    utc=True
+)
+
+print("\nMissing or invalid received times:")
+print(received_times.isna().sum())
+
+# Find received times that contain a value but cannot be parsed
+received_present = orders["ReceivedTime"].notna()
+received_invalid = received_present & received_times.isna()
+
+print("\nInvalid received times (excluding missing values):")
+print(received_invalid.sum())
+
+print("\nExamples of invalid received times:")
+print(orders.loc[
+    received_invalid,
+    ["OrderID", "ReceivedTime"]
+].head())
+
+# Convert promised times into dates and times
+promised_times = pd.to_datetime(
+    orders["PromisedTime"],
+    errors="coerce",
+    utc=True
+)
+
+# Find the values that are present but cannot be converted
+promised_present = orders["PromisedTime"].notna()
+promised_invalid = promised_present & promised_times.isna()
+
+print("\nInvalid promised times:")
+print(promised_invalid.sum())
+
+print("\nExamples of invalid promised times:")
+print(orders.loc[
+    promised_invalid,
+    ["OrderID", "PromisedTime"]
+].head())
