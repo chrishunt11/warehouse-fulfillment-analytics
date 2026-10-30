@@ -25,3 +25,27 @@ duplicate_rows = cleaned_orders.duplicated()
 
 print("\nExtra duplicate rows:")
 print(duplicate_rows.sum())
+
+# Keep a copy of the extra duplicate rows for our records
+removed_duplicates = cleaned_orders.loc[duplicate_rows].copy()
+
+# Keep one copy of each exact duplicate row
+cleaned_orders = cleaned_orders.drop_duplicates()
+
+print("\nOrders left after removing duplicate rows:")
+print(len(cleaned_orders))
+
+# Find all rows that still share an order ID
+repeated_ids = cleaned_orders["OrderID"].duplicated(keep=False)
+
+print("\nRows with repeated order IDs:")
+print(repeated_ids.sum())
+
+# Keep the rows with repeated IDs for review
+repeated_orders = cleaned_orders.loc[repeated_ids].copy()
+
+# Keep only the rows without repeated IDs
+cleaned_orders = cleaned_orders.loc[~repeated_ids].copy()
+
+print("\nOrders left after removing repeated IDs:")
+print(len(cleaned_orders))
