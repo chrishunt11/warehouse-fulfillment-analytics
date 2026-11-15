@@ -6,10 +6,9 @@ import pandas as pd
 # Find the main project folder.
 project_folder = Path(__file__).resolve().parent.parent
 
-# Use the same run as the database.
-run_folder = (
-    project_folder / "data" / "processed" / "20261030T125101939989Z"
-)
+# Ask which database run to export.
+run_name = input("Paste the database run's folder name: ").strip()
+run_folder = project_folder / "data" / "processed" / run_name
 
 database_file = run_folder / "warehouse.db"
 sql_file = project_folder / "sql" / "reporting.sql"

@@ -6,10 +6,16 @@ import pandas as pd
 # Find the project folder.
 project_folder = Path(__file__).resolve().parent.parent
 
-# Choose the folder from the cleaning run.
-run_folder = (
-    project_folder / "data" / "processed" / "20261030T125101939989Z"
-)
+# Ask which cleaning run to use.
+run_name = input("Paste the cleaning run's folder name: ").strip()
+run_folder = project_folder / "data" / "processed" / run_name
+
+# Check that the cleaned files are available.
+if not (
+    (run_folder / "accepted_orders.csv").is_file()
+    and (run_folder / "zones.csv").is_file()
+):
+    raise SystemExit("Cleaned files were not found. Check the folder name.")
 
 # Read the cleaned files.
 orders = pd.read_csv(run_folder / "accepted_orders.csv")
