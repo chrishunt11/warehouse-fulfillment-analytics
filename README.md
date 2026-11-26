@@ -1,4 +1,3 @@
-
 # Warehouse Fulfillment Data Pipeline and Analytics System
 
 ## Project Overview
@@ -54,6 +53,14 @@ warehouse-fulfillment-analytics/
 │           ├── warehouse.db
 │           └── reporting_orders.csv
 │
+├── docs/
+│   └── screenshots/
+│       ├── 01_repository.png
+│       ├── 02_data_cleaning.png
+│       ├── 03_database_loading.png
+│       ├── 04_reporting_export.png
+│       └── 05_tableau_dashboard.png
+│
 ├── sql/
 │   └── reporting.sql
 │
@@ -68,9 +75,9 @@ warehouse-fulfillment-analytics/
 └── README.md
 ```
 
-**Screenshot Placeholder 1: GitHub Repository Structure**
+**Figure 1. GitHub Repository Structure**
 
-
+![GitHub Repository Structure](docs/screenshots/01_repository.png)
 
 ## Installation and Setup
 
@@ -120,8 +127,9 @@ The script also verifies that the accepted and excluded record counts equal the 
 
 Each run creates a new timestamped folder inside `data/processed/`.
 
-**Screenshot Placeholder 2: Data Cleaning Results**
+**Figure 2. Data Cleaning Results**
 
+![Data Cleaning Results](docs/screenshots/02_data_cleaning.png)
 
 ### Step 2: Load the SQLite Database
 
@@ -144,8 +152,9 @@ The script enables foreign-key enforcement and checks that the number of loaded 
 
 An existing database in the selected folder will not be overwritten by this script.
 
-**Screenshot Placeholder 3: SQLite Database Creation**
+**Figure 3. SQLite Database Loading**
 
+![SQLite Database Loading](docs/screenshots/03_database_loading.png)
 
 ### Step 3: Generate the Reporting Data
 
@@ -167,8 +176,9 @@ The reporting view calculates:
 
 The export process checks that the reporting record count matches the database and that order identifiers are unique.
 
-**Screenshot Placeholder 4: Reporting Export**
+**Figure 4. Reporting Export Results**
 
+![Reporting Export Results](docs/screenshots/04_reporting_export.png)
 
 ### Step 4: Open the Tableau Dashboard
 
@@ -194,7 +204,7 @@ Users can filter the dashboard by warehouse zone and received-date range.
 
 ### Example Dashboard Results
 
-The November 13, 2026 recorded Tableau refresh displayed:
+The November 26, 2026 recorded Tableau refresh displayed:
 
 | Metric | Result |
 |---|---:|
@@ -207,8 +217,9 @@ The November 13, 2026 recorded Tableau refresh displayed:
 
 These results represent the synthetic dataset and may change if different input data is processed or filters are applied.
 
-**Screenshot Placeholder 5: Completed Tableau Dashboard**
+**Figure 5. Completed Tableau Dashboard**
 
+![Completed Tableau Dashboard](docs/screenshots/05_tableau_dashboard.png)
 
 ### Using the Filters
 
@@ -217,9 +228,6 @@ The Zone Name filter allows users to examine individual warehouse zones.
 The Received Time filter allows users to analyze records within a selected date range.
 
 These filters help users compare warehouse performance and identify trends.
-
-**Screenshot Placeholder 6: Dashboard Filter Example**
-
 
 ## User Training
 
