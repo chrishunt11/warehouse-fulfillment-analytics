@@ -77,6 +77,7 @@ warehouse-fulfillment-analytics/
 │
 ├── .gitignore
 ├── .gitattributes
+├── requirements.txt
 └── README.md
 ```
 
@@ -111,11 +112,13 @@ Activate the virtual environment on macOS:
 source .venv/bin/activate
 ```
 
-Install Pandas:
+Install the required Python packages:
 
 ```bash
-python3 -m pip install pandas
+python3 -m pip install -r requirements.txt
 ```
+
+The `requirements.txt` file lists the Python package versions recorded in the project environment.
 
 ## Running the Data Pipeline
 
