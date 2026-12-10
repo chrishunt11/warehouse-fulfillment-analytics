@@ -1,3 +1,4 @@
+
 # Warehouse Fulfillment Data Pipeline and Analytics System
 
 ## Project Overview
@@ -222,15 +223,10 @@ The reporting view combines order information with warehouse zone information an
 
 The export process checks that the reporting record count matches the database and that order identifiers are unique.
 
-<<<<<<< HEAD
-**Figure 4. Reporting Export Results**
-
-=======
 The reporting CSV provides the connection between the SQLite database and Tableau.
 
 **Figure 4. Reporting Export Results**
 
->>>>>>> 232d8643f02665847f0487a52a32ba37cd640bc2
 ![Reporting Export Results](docs/screenshots/04_reporting_export.png)
 
 ### Step 4: Open the Tableau Dashboard
@@ -265,15 +261,11 @@ Users can filter the dashboard by warehouse zone and received-date range.
 
 ### Example Dashboard Results
 
-<<<<<<< HEAD
-The November 26, 2026 recorded Tableau refresh displayed:
-=======
 The November 26, 2026, recorded Tableau refresh displayed the following results for the synthetic 2025 reporting year.
 
 Processing batch:
 
 `20261126T162959188833Z`
->>>>>>> 232d8643f02665847f0487a52a32ba37cd640bc2
 
 | Metric | Result |
 |---|---:|
@@ -288,10 +280,6 @@ Processing batch:
 
 ### Order Volume by Warehouse Zone
 
-<<<<<<< HEAD
-**Figure 5. Completed Tableau Dashboard**
-
-=======
 | Warehouse Zone | Total Orders |
 |---|---:|
 | Maple Zone | 8,813 |
@@ -306,7 +294,6 @@ The original and excluded record counts represent the entire processing batch an
 
 **Figure 5. Completed Tableau Dashboard**
 
->>>>>>> 232d8643f02665847f0487a52a32ba37cd640bc2
 ![Completed Tableau Dashboard](docs/screenshots/05_tableau_dashboard.png)
 
 ### Using the Filters
@@ -317,8 +304,6 @@ The Received Time filter allows users to analyze records within a selected date 
 
 These filters help users compare warehouse performance and identify trends.
 
-<<<<<<< HEAD
-=======
 The dashboard uses UTC for reporting dates and times to maintain consistency with the processed data.
 
 ## Testing and Verification
@@ -439,7 +424,6 @@ The project incorporates several hardware and software best practices to support
 - Local processing avoids unnecessary server and cloud infrastructure.
 - Documentation supports repeatability, troubleshooting, and maintenance.
 
->>>>>>> 232d8643f02665847f0487a52a32ba37cd640bc2
 ## User Training
 
 The system was developed as an individual academic project, so no actual warehouse employees were trained.
