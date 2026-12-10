@@ -6,7 +6,7 @@ This project was developed for CSC 489: Experiential Learning in Computer Scienc
 
 The purpose of the project is to demonstrate how raw warehouse fulfillment data can be cleaned, validated, stored, analyzed, and presented through an interactive dashboard.
 
-The system uses approximately 25,000 synthetic warehouse order records and simulates common data-quality problems such as missing values, duplicate records, invalid timestamps, and unknown warehouse zones.
+The system uses 25,000 synthetic warehouse order records and simulates common data-quality problems such as missing values, duplicate records, invalid timestamps, and unknown warehouse zones.
 
 The completed workflow uses Python, Pandas, SQLite, SQL, and Tableau to transform the raw data into useful warehouse performance information.
 
@@ -21,6 +21,7 @@ All data used in this project is synthetic. No actual company, customer, or empl
 - Tableau — Data visualization and dashboard
 - Git/GitHub — Version control
 - Visual Studio Code — Development environment
+- macOS — Local development and execution environment
 
 ## System Workflow
 
@@ -70,6 +71,9 @@ warehouse-fulfillment-analytics/
 │   ├── load_database.py
 │   └── export_reporting.py
 │
+├── tableau/
+│   └── Warehouse Fulfillment Dashboard.twbx
+│
 ├── .gitignore
 ├── .gitattributes
 └── README.md
@@ -81,7 +85,7 @@ warehouse-fulfillment-analytics/
 
 ## Installation and Setup
 
-The project runs locally using Python 3 and Pandas.
+The project runs locally using Python 3 and Pandas. Development and testing were performed on a MacBook Air using Visual Studio Code.
 
 ### Requirements
 
@@ -90,15 +94,50 @@ The project runs locally using Python 3 and Pandas.
 - SQLite (included with Python through sqlite3)
 - Tableau Desktop or another compatible Tableau environment for viewing the dashboard
 
-Install Pandas if necessary:
+Open a terminal in the main project directory.
+
+A Python virtual environment is recommended to keep project dependencies separate from other applications.
+
+Create a virtual environment:
+
+```bash
+python3 -m venv .venv
+```
+
+Activate the virtual environment on macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+Install Pandas:
 
 ```bash
 python3 -m pip install pandas
 ```
 
-Open a terminal in the main project directory before running the scripts.
-
 ## Running the Data Pipeline
+
+### Optional Step: Inspect the Raw Data
+
+Run:
+
+```bash
+python3 src/inspect_data.py
+```
+
+This script provides an initial overview of the raw data, including:
+
+- Number of order records
+- Sample order records
+- Warehouse zones
+- Missing values
+- Duplicate order identifiers
+- Status labels
+- Unknown warehouse zones
+- Invalid timestamps
+
+This step helps identify potential data-quality problems before running the cleaning process.
 
 ### Step 1: Clean the Raw Data
 
@@ -120,12 +159,13 @@ It checks for:
 - Invalid item counts
 - Incorrect timestamp formats
 - Incorrect promised fulfillment windows
+- Completion times occurring before received times
 
-Records that fail validation are separated from accepted records.
+Records that fail validation are separated from accepted records. Excluded records retain their original values, source row numbers, and exclusion reasons.
 
 The script also verifies that the accepted and excluded record counts equal the original number of records.
 
-Each run creates a new timestamped folder inside `data/processed/`.
+Each run creates a new timestamped folder inside `data/processed/`, preserving previous processing results and leaving the original input files unchanged.
 
 **Figure 2. Data Cleaning Results**
 
@@ -148,7 +188,13 @@ The database contains two tables:
 - Orders — Stores accepted warehouse order records.
 - Zones — Stores warehouse zone identifiers and names.
 
+Each order contains a unique OrderID and references a warehouse zone through ZoneID.
+
+The database uses primary keys, foreign keys, required fields, and validation constraints to help maintain data integrity.
+
 The script enables foreign-key enforcement and checks that the number of loaded records matches the accepted data.
+
+Database transactions are used to prevent incomplete database changes if an error occurs during loading.
 
 An existing database in the selected folder will not be overwritten by this script.
 
@@ -168,7 +214,7 @@ Enter the same timestamped folder name.
 
 The script executes `sql/reporting.sql`, creates the `OrderReporting` view, and exports the results to `reporting_orders.csv`.
 
-The reporting view calculates:
+The reporting view combines order information with warehouse zone information and calculates:
 
 - FulfillmentHours
 - OnTimeFlag
@@ -176,15 +222,28 @@ The reporting view calculates:
 
 The export process checks that the reporting record count matches the database and that order identifiers are unique.
 
+<<<<<<< HEAD
 **Figure 4. Reporting Export Results**
 
+=======
+The reporting CSV provides the connection between the SQLite database and Tableau.
+
+**Figure 4. Reporting Export Results**
+
+>>>>>>> 232d8643f02665847f0487a52a32ba37cd640bc2
 ![Reporting Export Results](docs/screenshots/04_reporting_export.png)
 
 ### Step 4: Open the Tableau Dashboard
 
-Open the Tableau workbook and connect or refresh its text-file data source using the selected batch's `reporting_orders.csv`.
+Open the packaged Tableau workbook:
+
+`tableau/Warehouse Fulfillment Dashboard.twbx`
+
+To update the dashboard with a new processing batch, connect or refresh its text-file data source using the selected batch's `reporting_orders.csv`.
 
 Verify that Tableau is connected to the correct reporting file before reviewing the results.
+
+After refreshing, verify the performance measures and update the manually recorded refresh information and batch-level exclusion count displayed on the dashboard.
 
 The dashboard provides a visual summary of warehouse fulfillment performance.
 
@@ -193,10 +252,12 @@ The dashboard provides a visual summary of warehouse fulfillment performance.
 The dashboard displays five main performance measures:
 
 1. **Total Orders:** Number of accepted, unique warehouse orders.
-2. **Average Fulfillment Hours:** Average processing time for completed orders.
-3. **On-Time Completion Percentage:** Percentage of completed orders finished within the four-hour service window.
-4. **Delayed or Errored Orders:** Orders completed after their promised time or assigned an Error status.
-5. **Order Volume by Zone:** Number of accepted orders processed within each warehouse zone.
+2. **Average Fulfillment Hours:** Average processing time for orders with a Completed status.
+3. **On-Time Completion Percentage:** Percentage of completed orders finished within or exactly at the four-hour service window.
+4. **Delayed or Errored Orders:** Orders with an Error status or a Completed status with a completion time later than the promised time. Each qualifying order is counted once.
+5. **Order Volume by Zone:** Number of accepted orders associated with each warehouse zone.
+
+Rejected orders are included in total order volume but excluded from the average fulfillment time, on-time completion percentage, and delayed or errored order count.
 
 The dashboard also includes a monthly delayed/error trend.
 
@@ -204,21 +265,48 @@ Users can filter the dashboard by warehouse zone and received-date range.
 
 ### Example Dashboard Results
 
+<<<<<<< HEAD
 The November 26, 2026 recorded Tableau refresh displayed:
+=======
+The November 26, 2026, recorded Tableau refresh displayed the following results for the synthetic 2025 reporting year.
+
+Processing batch:
+
+`20261126T162959188833Z`
+>>>>>>> 232d8643f02665847f0487a52a32ba37cd640bc2
 
 | Metric | Result |
 |---|---:|
 | Original Records | 25,000 |
 | Accepted Orders | 24,650 |
 | Excluded Records | 350 |
+| Data Acceptance Rate | 98.6% |
+| Data Exclusion Rate | 1.4% |
 | Average Fulfillment Hours | 2.81 |
 | On-Time Completion | 85.65% |
 | Delayed or Errored Orders | 3,802 |
 
-These results represent the synthetic dataset and may change if different input data is processed or filters are applied.
+### Order Volume by Warehouse Zone
+
+<<<<<<< HEAD
+**Figure 5. Completed Tableau Dashboard**
+
+=======
+| Warehouse Zone | Total Orders |
+|---|---:|
+| Maple Zone | 8,813 |
+| Cedar Zone | 7,142 |
+| Willow Zone | 5,168 |
+| Birch Zone | 3,527 |
+| **Total** | **24,650** |
+
+These results represent the synthetic dataset and may change if different input data is processed or dashboard filters are applied.
+
+The original and excluded record counts represent the entire processing batch and are not affected by dashboard filters.
 
 **Figure 5. Completed Tableau Dashboard**
 
+>>>>>>> 232d8643f02665847f0487a52a32ba37cd640bc2
 ![Completed Tableau Dashboard](docs/screenshots/05_tableau_dashboard.png)
 
 ### Using the Filters
@@ -229,6 +317,129 @@ The Received Time filter allows users to analyze records within a selected date 
 
 These filters help users compare warehouse performance and identify trends.
 
+<<<<<<< HEAD
+=======
+The dashboard uses UTC for reporting dates and times to maintain consistency with the processed data.
+
+## Testing and Verification
+
+Testing was performed to verify that the system could successfully process synthetic warehouse records from the original CSV files through the completed Tableau dashboard.
+
+The November 26, 2026, processing run provided evidence of successful data cleaning, database loading, reporting export, and dashboard presentation.
+
+### Data Cleaning Results
+
+The cleaning process identified and excluded 350 records from the original dataset of 25,000 records.
+
+| Exclusion Reason | Records |
+|---|---:|
+| Repeated order ID with different records | 100 |
+| Missing required value | 75 |
+| Invalid or unknown zone | 50 |
+| Extra duplicate row | 50 |
+| Invalid PromisedTime | 25 |
+| Invalid ReceivedTime | 25 |
+| Invalid CompletedTime | 25 |
+| **Total Excluded Records** | **350** |
+
+The remaining 24,650 accepted records were available for database loading and reporting.
+
+All original records were accounted for:
+
+```text
+25,000 original records
+- 350 excluded records
+= 24,650 accepted records
+```
+
+### System Verification Results
+
+| Verification | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| Raw data import | 25,000 records | 25,000 records | PASS |
+| Data cleaning | Separate valid and invalid records | 24,650 accepted and 350 excluded | PASS |
+| Record reconciliation | All source records accounted for | 25,000 records accounted for | PASS |
+| Database loading | Load all accepted orders | 24,650 orders | PASS |
+| Warehouse zone loading | Load four warehouse zones | Four zones | PASS |
+| Reporting export | Export one row per accepted order | 24,650 records | PASS |
+| Dashboard order count | Match reporting record count | 24,650 orders | PASS |
+| Zone order totals | Match total accepted orders | 24,650 orders | PASS |
+
+The recorded results demonstrate that the system successfully transferred accepted records through the main processing stages without losing or duplicating orders.
+
+### SQL and Dashboard Verification
+
+The reporting calculations can be independently checked using the following SQL queries against the completed SQLite database.
+
+```sql
+SELECT
+    COUNT(*) AS TotalOrders,
+    ROUND(AVG(FulfillmentHours), 2) AS AverageFulfillmentHours,
+    ROUND(AVG(OnTimeFlag) * 100, 2) AS OnTimePercentage,
+    SUM(DelayedOrErrorFlag) AS DelayedOrErroredOrders
+FROM OrderReporting;
+```
+
+The expected results for the documented processing batch are:
+
+| Measure | Expected Result |
+|---|---:|
+| Total Orders | 24,650 |
+| Average Fulfillment Hours | 2.81 |
+| On-Time Completion Percentage | 85.65% |
+| Delayed or Errored Orders | 3,802 |
+
+Order volume by warehouse zone can be checked using:
+
+```sql
+SELECT
+    ZoneName,
+    COUNT(*) AS TotalOrders
+FROM OrderReporting
+GROUP BY ZoneName
+ORDER BY TotalOrders DESC;
+```
+
+These queries provide a repeatable method for comparing the database calculations with the Tableau dashboard.
+
+### Database Integrity
+
+Database integrity is supported through:
+
+- Primary key constraints
+- Foreign key enforcement
+- Required field constraints
+- Positive item count requirements
+- Valid order status requirements
+- Parameterized SQL statements
+- Transaction-based database loading
+- Record count verification
+
+SQLite also provides additional integrity checks that can be performed during future testing and maintenance:
+
+```sql
+PRAGMA integrity_check;
+PRAGMA foreign_key_check;
+```
+
+## Hardware and Software Best Practices
+
+The project incorporates several hardware and software best practices to support reliability, maintainability, efficiency, and data integrity.
+
+- Modular Python functions separate individual processing responsibilities.
+- Meaningful variable names and comments improve code readability.
+- Raw input files remain unchanged during processing.
+- Invalid records are documented rather than silently removed.
+- Primary and foreign keys maintain database relationships.
+- Parameterized SQL statements support safe database operations.
+- Database transactions reduce the risk of incomplete changes.
+- Timestamped processing folders preserve previous results.
+- Git and GitHub provide version control.
+- Synthetic data protects company, employee, and customer privacy.
+- Local processing avoids unnecessary server and cloud infrastructure.
+- Documentation supports repeatability, troubleshooting, and maintenance.
+
+>>>>>>> 232d8643f02665847f0487a52a32ba37cd640bc2
 ## User Training
 
 The system was developed as an individual academic project, so no actual warehouse employees were trained.
@@ -246,13 +457,14 @@ The following problems may occur when operating the system.
 | Problem | Suggested Solution |
 |---|---|
 | Raw CSV file missing | Verify that both files exist in `data/raw/`. |
-| Python cannot import Pandas | Install Pandas using `python3 -m pip install pandas`. |
+| Python cannot import Pandas | Activate the virtual environment and install Pandas. |
 | Missing required column | Check the CSV headings against the expected fields. |
 | Records excluded during cleaning | Review `excluded_orders.csv` for source rows and exclusion reasons. |
 | Database already exists | Select a new cleaning batch or preserve the existing database. |
 | Database file missing | Run `load_database.py` for the selected batch before exporting. |
 | Reporting values appear incorrect | Check the selected batch, SQL calculations, and Tableau filters. |
 | Tableau is not displaying updated data | Verify the reporting CSV path and refresh the data source. |
+| Tableau workbook cannot locate its data | Reconnect the workbook to the selected batch's reporting CSV. |
 
 For this academic project, technical troubleshooting is handled by the project developer. A production implementation could use an organizational help desk to record and escalate user issues.
 
@@ -273,6 +485,7 @@ To process a new synthetic dataset:
 7. Verify the generated reporting output.
 8. Update the Tableau data source to the new reporting CSV.
 9. Refresh the dashboard and verify the performance measures.
+10. Update the manually recorded dashboard refresh information and exclusion counts.
 
 ### Version Control
 
@@ -307,7 +520,19 @@ Future changes should follow a controlled process:
 7. Update documentation.
 8. Commit the verified change to GitHub.
 
-Potential improvements include additional warehouse performance measures, expanded validation rules, and improved reporting automation. These features are outside the current project scope.
+### Potential Future Improvements
+
+Potential improvements include:
+
+- Automating the complete processing workflow
+- Expanding automated testing
+- Adding additional warehouse performance measures
+- Expanding data validation rules
+- Automating reporting refresh information
+- Improving dashboard interactivity
+- Supporting larger datasets and additional warehouse zones
+
+These improvements are outside the current project scope.
 
 ## Project Limitations
 
@@ -322,13 +547,19 @@ It does not include:
 - Direct warehouse management system integration
 - Automated enterprise help-desk services
 
+The processing scripts are executed individually, and Tableau refresh information is updated manually.
+
 All warehouse records and performance results are simulated for educational purposes.
 
 ## Project Outcome
 
 The project demonstrates how Python, Pandas, SQLite, SQL, and Tableau can work together to transform raw warehouse fulfillment data into useful performance information.
 
-It also demonstrates important software development practices, including data validation, database integrity, reporting verification, documentation, version control, and maintenance planning.
+The completed system successfully processed 25,000 synthetic warehouse order records, identified 350 records that failed data validation, and transferred 24,650 accepted records through database storage, SQL reporting, and dashboard visualization.
+
+The project also demonstrates important software development practices, including data validation, database integrity, reporting verification, documentation, version control, and maintenance planning.
+
+Completing this project provided practical experience applying the Software Development Life Cycle and combining programming, databases, data analysis, and visualization into a functional system.
 
 ## Author
 
